@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fantasy Truths Oracle</title>
+<style>
+:root{
+  --bg:#14120f; --panel:#1e1b16; --panel2:#272319; --line:#4a4132; --text:#efe6d2; --dim:#b9ac8f;
+  --accent:#e0a93b; --accent2:#7fb8a4; --danger:#d9694f; --sel:#3a3120;
+  --fs:18px; --font:"Atkinson Hyperlegible","Segoe UI",Verdana,sans-serif;
+}
+body.hc{ --bg:#000; --panel:#000; --panel2:#0a0a0a; --line:#fff; --text:#fff; --dim:#e8e8e8; --accent:#ffd84a; --accent2:#6ff0ff; --sel:#1a1a00; }
+body.light{ --bg:#f6f0e1; --panel:#fffaf0; --panel2:#f0e7d1; --line:#a89875; --text:#241d10; --dim:#5a4e36; --accent:#8a5a00; --accent2:#1f6b57; --sel:#f7e2a8; }
+body.font-od{ --font:"OpenDyslexic","Atkinson Hyperlegible","Comic Sans MS",Verdana,sans-serif; }
+body.font-sys{ --font:Verdana,"Segoe UI",sans-serif; }
+body.font-serif{ --font:Georgia,"Times New Roman",serif; }
+*{box-sizing:border-box}
+html{font-size:var(--fs)}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.55;letter-spacing:.01em}
+body.rm *{animation:none!important;transition:none!important}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:.45rem .8rem;cursor:pointer;min-height:2.4rem}
+button:hover{border-color:var(--accent)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.opt:focus-visible{outline:3px solid var(--accent2);outline-offset:2px}
+button.primary{background:var(--accent);color:#111;border-color:var(--accent);font-weight:700}
+body.light button.primary{color:#fff}
+header{padding:1rem 1rem .5rem;max-width:62rem;margin:0 auto}
+h1{margin:0 0 .2rem;font-size:1.6rem}
+.sub{color:var(--dim);margin:0 0 .8rem}
+.bar{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.6rem 0}
+.bar label{display:flex;gap:.4rem;align-items:center;color:var(--dim)}
+input[type=text],textarea,select{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:.4rem .6rem}
+input[type=text]{min-width:0;width:min(16rem,100%)}
+#world{max-width:100%}
+.bar label:has(#world){flex-wrap:wrap;max-width:100%}
+main{max-width:62rem;margin:0 auto;padding:0 1rem 6rem}
+.progress{color:var(--dim);margin:.4rem 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:.9rem 1rem;margin:.8rem 0}
+.card.locked{border-color:var(--accent2)}
+.ch{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;justify-content:space-between}
+.ch h2{margin:0;font-size:1.15rem}
+.ch .prompt{color:var(--dim);margin:.15rem 0 0;font-size:.9rem}
+.tools{display:flex;gap:.4rem;align-items:center;flex-wrap:wrap}
+.die{display:inline-grid;place-items:center;min-width:3.2rem;height:2.6rem;border-radius:10px;border:2px solid var(--accent);background:var(--panel2);font-weight:700;font-size:1.1rem;color:var(--accent)}
+.die.roll{animation:tumble .5s ease}
+@keyframes tumble{0%{transform:rotate(0) scale(.8)}50%{transform:rotate(200deg) scale(1.15)}100%{transform:rotate(360deg) scale(1)}}
+.manual{width:4.6rem;text-align:center}
+.opts{display:grid;gap:.6rem;margin-top:.7rem}
+@media(min-width:48rem){.opts{grid-template-columns:repeat(3,1fr)}}
+.opt{border:1px solid var(--line);border-radius:10px;padding:.7rem .8rem;cursor:pointer;background:var(--panel2);position:relative}
+.opt:hover{border-color:var(--accent)}
+.opt.sel{background:var(--sel);border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+.opt .rng{font-size:.8rem;color:var(--accent);font-weight:700}
+.opt h3{margin:.1rem 0 .3rem;font-size:1rem}
+.opt p{margin:0;font-size:.92rem}
+.result{margin-top:.7rem;border-top:1px dashed var(--line);padding-top:.6rem}
+.qs{color:var(--accent2)}
+.qs b{color:var(--accent2)}
+.hide-qs .qs{display:none}
+textarea.note{width:100%;min-height:2.6rem;margin-top:.5rem;resize:vertical}
+.empty{color:var(--dim);font-style:italic;margin:.6rem 0 0}
+dialog{background:var(--panel);color:var(--text);border:1px solid var(--accent);border-radius:12px;max-width:34rem;width:92vw}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+.row{display:flex;gap:.6rem;align-items:center;margin:.6rem 0;flex-wrap:wrap}
+.row label{min-width:9rem}
+.toast{position:fixed;bottom:1rem;left:50%;transform:translateX(-50%);background:var(--accent);color:#111;padding:.5rem 1rem;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
+.toast.show{opacity:1}
+.trail{font-size:.8rem;color:var(--dim);margin-top:.3rem}
+footer{max-width:62rem;margin:0 auto;padding:0 1rem 2rem;color:var(--dim);font-size:.85rem}
+@media print{ .bar,.tools,button,.manual{display:none!important} body{background:#fff;color:#000} .card{border-color:#999;background:#fff} .opt:not(.sel){display:none} }
+</style>
+</head>
+<body><script id="backbar">(function(){var p=location.pathname,flat=!/\/(index\.html)?$/.test(p);var a=document.createElement("a");a.id="backbar";a.textContent="← Back to all games";a.href=flat?"index.html":"../";a.setAttribute("style","display:block;box-sizing:border-box;width:100%;padding:7px 14px;background:#14141c;color:#fff;font:600 15px/1.3 system-ui,Segoe UI,Arial,sans-serif;text-decoration:none;border-bottom:1px solid #444;position:relative;z-index:1000");document.body.insertBefore(a,document.body.firstChild)})();</script>
+<header>
+  <h1>Fantasy Truths Oracle</h1>
+  <p class="sub">Set the facts of your fantasy world before play. Roll a d100 for each truth, choose by hand, or enter a result from your own dice. Works with any game system.</p>
+  <div class="bar">
+    <label>World name <input type="text" id="world" placeholder="Unnamed world" aria-label="World name"></label>
+    <button class="primary" id="rollAll">Roll all open truths</button>
+    <button id="clearAll">Clear all</button>
+    <label><input type="checkbox" id="manualMode"> Manual dice mode</label>
+    <label><input type="checkbox" id="showQs" checked> Quest starters</label>
+  </div>
+  <div class="bar">
+    <button id="copyMd">Copy Markdown</button>
+    <button id="dlMd">Download .md</button>
+    <button id="saveJson">Save .json</button>
+    <button id="loadJson">Load .json</button>
+    <button id="print">Print</button>
+    <button id="settings">Settings</button>
+    <input type="file" id="file" accept=".json,application/json" hidden>
+  </div>
+  <div class="progress" id="progress" aria-live="polite"></div>
+</header>
+<main id="main"></main>
+<footer>All truths in this file are original text written for generic fantasy. Use them freely in your own games. Results save automatically in this browser.</footer>
+
+<dialog id="dlg">
+  <h2 style="margin-top:0">Settings</h2>
+  <div class="row"><label for="sFont">Font</label>
+    <select id="sFont">
+      <option value="">Atkinson Hyperlegible (if installed)</option>
+      <option value="od">OpenDyslexic (if installed)</option>
+      <option value="sys">Verdana</option>
+      <option value="serif">Georgia</option>
+    </select></div>
+  <div class="row"><label for="sSize">Text size</label><input type="range" id="sSize" min="14" max="30" step="1"><span id="sSizeV"></span></div>
+  <div class="row"><label for="sTheme">Theme</label>
+    <select id="sTheme"><option value="">Dark</option><option value="light">Light</option><option value="hc">High contrast</option></select></div>
+  <div class="row"><label><input type="checkbox" id="sRm"> Reduced motion</label></div>
+  <p class="sub" style="font-size:.85rem">Fonts only apply if installed on your device. The page falls back to Verdana if not.</p>
+  <div class="row"><button class="primary" id="closeDlg">Done</button></div>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+/* ---------- DATA: original text, generic fantasy ---------- */
+const TRUTHS = [
+ { id:"age", name:"The Age", prompt:"What state is the world in?", opts:[
+  {t:"A Quiet Golden Age", d:"Peace has held for generations. Roads are safe, harvests are good, and old wars are told as stories to children. Trouble is rare, which makes it all the more alarming when it arrives.", q:"Someone is quietly breaking a long peace, and you must find them before anyone else notices the cracks."},
+  {t:"A Fading Age", d:"The best days are behind. Great bridges crumble, libraries burn for fuel, and people live among marvels they no longer know how to build. Many believe the world is slowly winding down.", q:"The last master of a dying craft needs protection, or needs a student to carry the knowledge on."},
+  {t:"An Age of Strife", d:"Rival claimants, failed harvests and roving warbands keep the land unsettled. Every border is disputed and every village has buried someone recently. Hard people survive and kind people are tested.", q:"A town begs you to deal with a warband that flies no banner and answers to nobody."}]},
+ { id:"magic", name:"Magic", prompt:"How does magic work and who can use it?", opts:[
+  {t:"A Learned Trade", d:"Spellcasting is a skill taught in academies, hedge schools and by wandering masters. Most towns have a hedge wizard or herb witch. Magic is useful, regulated, and sometimes abused.", q:"A respected teacher has vanished, along with a forbidden text from their private shelf."},
+  {t:"Rare and Costly", d:"Only a few are born with the gift, and every working takes something from the caster: years, memories, warmth, luck. Those who cast often are easy to spot and hard to love.", q:"A caster owes a debt from their last working, and the collector has found them."},
+  {t:"Lost and Feared", d:"Magic is outlawed, or thought extinct. Those who show talent hide it. What survives is found in relics, curses and half-remembered rhymes that nobody dares test.", q:"A child begins showing signs of power, and several groups want to find them first."}]},
+ { id:"gods", name:"The Gods", prompt:"What is the place of faith and the divine?", opts:[
+  {t:"Many Gods, Close By", d:"A crowded pantheon watches over harvests, roads, hearths and graves. Shrines stand at every crossing and small miracles are spoken of as ordinary news. Gods have favourites, and feuds.", q:"A shrine's patron has fallen silent, and its keepers are afraid to say so out loud."},
+  {t:"One Powerful Church", d:"A single faith holds the land together, with its own courts, tithes and soldiers. It feeds the poor and silences the doubtful. Whether it speaks for heaven depends on who you ask.", q:"A priest asks you to carry a sealed letter that the church hierarchy would rather never arrive."},
+  {t:"Silent Heavens", d:"Faith endures, but the gods have not answered anyone in living memory. Prayers are habit, miracles are rumour, and some say the divine has left or died. Others claim to hear something.", q:"A pilgrim swears they were given a sign and needs an escort to a place no map shows."}]},
+ { id:"crown", name:"The Crown", prompt:"Who holds power over the land?", opts:[
+  {t:"A Strong Throne", d:"One crown rules from a great capital, with garrisons, tax collectors and royal roads. Order is real but so is its price. Those far from the capital feel ruled rather than protected.", q:"A royal agent travels the region with sweeping authority and a hidden purpose."},
+  {t:"Many Petty Lords", d:"Dozens of barons, knights and warlords hold their own ground and swear loyalty only when it suits them. Alliances shift with the seasons. A guest right can be worth more than a law.", q:"Two neighbouring lords are close to open war, and both want you on their side."},
+  {t:"Free Cities and Councils", d:"No king commands here. Cities, guilds and village moots govern themselves, sometimes well and sometimes through bribery and feud. Freedom is prized and fiercely defended.", q:"A council vote hangs on a single missing witness, and someone has noticed you can find people."}]},
+ { id:"peoples", name:"The Peoples", prompt:"Who lives in the world, and how do they get along?", opts:[
+  {t:"Many Folk, Mixed Together", d:"People of many lineages share towns, markets and taverns. Old prejudices linger but daily life depends on cooperation. A traveller of any kind will find a bed somewhere.", q:"A mixed community is being turned against itself by a stranger who shows up when tempers are highest."},
+  {t:"Old Grudges, Separate Lands", d:"Each people keeps to its own territory and its own memory of past wrongs. Borders are quiet but watched. Crossing one with the wrong company can start a war.", q:"A treaty marker has been moved overnight and you must discover who did it before blood is shed."},
+  {t:"One Dominant People", d:"One folk fills the cities and the histories. Others are fewer, scattered, or remembered only in legends and strange place names. Some wonder where the rest went.", q:"A traveller from a vanished people appears and asks for help getting home."}]},
+ { id:"monsters", name:"Monsters", prompt:"What dangers prowl beyond the firelight?", opts:[
+  {t:"Common and Hunted", d:"Beasts and horrors are an everyday threat. Bounty boards, monster hunters and warded doors are normal. Every child knows which tracks to run from.", q:"A bounty keeps being posted for the same creature, and no hunter who takes it comes back."},
+  {t:"Rare and Legendary", d:"Real monsters are few, and each one has a name, a lair and a story. Most people live their whole lives without seeing one. When one stirs, whole regions take notice.", q:"A legend has begun to leave real footprints near a village that never believed in it."},
+  {t:"Hidden Among Us", d:"The worst threats look like neighbours: shapechangers, cultists, bargain-makers, folk who wear a familiar face. Suspicion spreads as easily as the fear itself.", q:"Someone you trust is not who they claim to be, and you have only just noticed."}]},
+ { id:"dead", name:"The Dead", prompt:"What happens when people die?", opts:[
+  {t:"They Rest", d:"The dead go quietly, and graveyards are peaceful places. Ghosts are very rare, and undead are the sign of something badly wrong. Burial rites are ancient and carefully kept.", q:"A graveyard has begun to disturb itself, and the sexton will not say why."},
+  {t:"They Linger", d:"Restless spirits are common. Houses are haunted, roads have ghosts, and mourning has rules for keeping the dead content. Mediums and grave-wardens are respected professions.", q:"A ghost asks you to settle a promise they made in life, before something worse hears them."},
+  {t:"They Serve", d:"Necromancy is an open art in some lands. Corpses haul carts, guard tombs, and fill armies. Some call it abomination, others call it practical.", q:"A necromancer wants to hire you, and the job sounds oddly reasonable."}]},
+ { id:"wilds", name:"The Wilds", prompt:"What lies between the settled places?", opts:[
+  {t:"Tamed and Tilled", d:"Farms, roads and market towns cover most of the land. Wild places survive as woods, marshes and hills, often claimed by a lord or a legend. Folk know their local paths and fear the rest.", q:"A patch of untouched forest is growing, and nobody can say when it started."},
+  {t:"Vast and Untamed", d:"Great forests, mountains and wastes stretch for weeks between settlements. Maps are guesses. Travellers carry supplies, guides and a good deal of luck.", q:"A guide who knows the way is willing to lead you, but wants to travel by night."},
+  {t:"Strange and Changing", d:"The land itself shifts. Rivers move, forests walk, and old roads lead to new places. Surveyors give up. Locals mark the day's safe route on a cord of knots and tell nobody else.", q:"The route you used yesterday no longer exists, and something is now standing where it ended."}]},
+ { id:"ruins", name:"Ruins and Relics", prompt:"What remains of the ancient past?", opts:[
+  {t:"Everywhere, Open to All", d:"Ruins, barrows and sunken halls dot the land. Plundering them is a trade, with permits, rivals and guides. The best finds are already gone, but the deepest vaults are not.", q:"A claim dispute over a dig site is turning violent and someone needs a fair witness."},
+  {t:"Sealed and Half-Forgotten", d:"The old places are lost or locked. Most people do not know where they are, and those who do speak softly. What sealed them was either wise or terrified.", q:"A map surfaces that points to a door which was closed on purpose."},
+  {t:"Guarded by an Order", d:"A secretive order holds the ruins and relics, and its members decide who may enter and who may leave. They claim the keeping is a duty. Some outsiders suspect it is a monopoly.", q:"An order member offers you access to a vault, in exchange for a favour you will not like."}]},
+ { id:"coin", name:"Coin and Craft", prompt:"How do people trade, make and grow things?", opts:[
+  {t:"Busy Markets and Guilds", d:"Trade is rich and organised. Guilds set prices, protect their secrets and hold great halls. A skilled craftsperson can live well, if they pay their dues.", q:"A guild master wants a rival's workshop to suffer an accident, and is willing to pay well for your silence."},
+  {t:"Scarce and Hard-Won", d:"Salt, iron and good cloth are precious. Villages barter, and a single cart of goods can change a season. Coin is mistrusted where it has not been seen before.", q:"A shipment everyone depends on is late, and the delay is not an accident."},
+  {t:"One Great House Owns It All", d:"A single banking family, merchant company or monopoly guild controls most trade and credit. Its debts bind kings, and its enemies tend to meet misfortune.", q:"The house is calling in an old debt that you did not know was yours."}]},
+ { id:"roads", name:"Roads and Travel", prompt:"How hard is it to get from here to there?", opts:[
+  {t:"Safe and Well Kept", d:"Paved roads, milestones, inns and patrols make travel easy within the core lands. Delays come from tolls, weather and paperwork. Beyond the last milestone, it is another story.", q:"A patrol has stopped checking in, and the road behind them has gone quiet."},
+  {t:"Dangerous, Travel in Company", d:"Bandits, beasts and bad weather make solo travel a gamble. Caravans, guards and escorts are standard. People choose their travelling companions carefully.", q:"A caravan master offers a place on the next departure, but one passenger is plainly hiding something."},
+  {t:"By Water and Wind", d:"Rivers, coasts and sky routes carry the world's traffic. Ports are rich and unruly, and ferrymen know every secret. Landlocked places are cut off and resent it.", q:"A river pilot will take you where the charts stop, for a price that is not coin."}]},
+ { id:"law", name:"Law and Order", prompt:"What happens to those who break the rules?", opts:[
+  {t:"Strict and Visible", d:"Wardens, magistrates and written codes keep things orderly. Punishments are known and public. Most folk feel safe, and a few feel watched.", q:"A fair magistrate has been accused of a crime you do not believe they committed."},
+  {t:"Local Custom and Sharp Steel", d:"Each place has its own rules and enforces them in its own way. Feuds, trial by combat and blood-price all still happen. A stranger had better learn the local manners fast.", q:"You have broken a custom you did not know existed, and the penalty is due by sunset."},
+  {t:"Bought and Sold", d:"Law belongs to whoever can afford it. Judges accept gifts, guards sell blind eyes, and the honest few are overworked and exhausted. Justice is possible but costly.", q:"An honest officer asks for your help catching a bribe-taker who is more powerful than either of you."}]},
+ { id:"heroes", name:"Adventurers", prompt:"How are people like you seen?", opts:[
+  {t:"Respected and Chartered", d:"Adventuring is a recognised calling. Guilds issue writs, rank members and hold their own taverns. Folk bring problems to a notice board and expect them handled.", q:"A guild writ lands in your hands that was meant for someone else, and it names a dangerous target."},
+  {t:"Distrusted Drifters", d:"Armed wanderers are viewed as trouble. Doors are bolted, prices go up, and rumours arrive before you do. Help is accepted quietly and credit is rarely given.", q:"A village needs your help but is too proud, or too frightened, to ask for it openly."},
+  {t:"Marked by Fate", d:"Few take up this path, and fewer survive it. Seers and prophets speak of 'the ones who walk between', and some folk will follow you or fear you on sight, whether or not you ask them to.", q:"A stranger insists you appear in their prophecy, and will not leave until you see the proof."}]},
+ { id:"dark", name:"The Great Shadow", prompt:"What threatens everything?", opts:[
+  {t:"A Rising Tyrant", d:"A dark lord, warlord or usurper is gathering power. Their banners are seen on the horizon and their agents in every court. Some folk welcome them, and others pretend not to notice.", q:"One of the tyrant's lieutenants has defected, and their story does not quite add up."},
+  {t:"An Old Evil Stirs", d:"Something ancient and buried is waking. Omens gather, animals flee, and old texts turn out to have been warnings. Few believe it yet, and those who do are already tired.", q:"An omen has appeared near your path, and a scholar begs you to take it seriously."},
+  {t:"A Thousand Small Rots", d:"There is no single villain. Plague, ambition, hunger and fear are all gnawing at the world at once. The danger is that no one hero can fix it, and everyone will try anyway.", q:"A local problem looks small, but you begin to see how it connects to the larger decay."}]}
+];
+
+/* ---------- STATE ---------- */
+const KEY="fantasyTruths.v1", SKEY="fantasyTruths.settings.v1";
+let state={world:"",items:{}}; // items[id]={roll,idx,locked,note}
+let settings={font:"",size:18,theme:"",rm:false,manual:false,qs:true};
+const $=s=>document.querySelector(s);
+const safe=(fn,d)=>{try{return fn()}catch(e){return d}};
+
+function load(){
+  const s=safe(()=>JSON.parse(localStorage.getItem(KEY)),null); if(s&&s.items) state=s;
+  const t=safe(()=>JSON.parse(localStorage.getItem(SKEY)),null); if(t) Object.assign(settings,t);
+}
+function save(){ safe(()=>localStorage.setItem(KEY,JSON.stringify(state))); safe(()=>localStorage.setItem(SKEY,JSON.stringify(settings))); }
+
+/* ---------- LOGIC ---------- */
+const d100=()=>{const a=new Uint32Array(1);(self.crypto||window.crypto).getRandomValues(a);return a[0]%100+1};
+const idxFromRoll=r=> r<=33?0 : r<=67?1 : 2;
+const rangeOf=i=>["1-33","34-67","68-100"][i];
+function setTruth(id,roll,idx,how){
+  const it=state.items[id]||{};
+  state.items[id]={...it,roll,idx,how:how||"chosen"};
+  save(); render(id);
+}
+function rollOne(id,animate=true){
+  const it=state.items[id]; if(it&&it.locked) return;
+  if(settings.manual){ const inp=document.getElementById("m-"+id); if(inp) inp.focus(); return; }
+  const r=d100(); setTruth(id,r,idxFromRoll(r),"rolled");
+  if(animate){ const el=document.getElementById("die-"+id); if(el){el.classList.remove("roll");void el.offsetWidth;el.classList.add("roll");} }
+}
+function manualSet(id,val){
+  const n=parseInt(val,10); if(!(n>=1&&n<=100)){toast("Enter a number from 1 to 100");return;}
+  setTruth(id,n,idxFromRoll(n),"entered");
+}
+function rollAll(){
+  if(settings.manual){toast("Manual mode is on. Enter results per truth, or switch it off.");return;}
+  TRUTHS.forEach(t=>{const it=state.items[t.id]; if(!it||!it.locked){const r=d100(); state.items[t.id]={...(it||{}),roll:r,idx:idxFromRoll(r),how:"rolled"};}});
+  save(); render();
+}
+function clearAll(){
+  if(!confirm("Clear all truths? Locked ones too.")) return;
+  state.items={}; save(); render();
+}
+
+/* ---------- RENDER ---------- */
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function cardHtml(t){
+  const it=state.items[t.id]||{};
+  const has=it.idx!=null;
+  const trail=has? `d100 ${it.how||"chosen"}: ${it.roll!=null?it.roll:"n/a"} falls in ${rangeOf(it.idx)}, option ${it.idx+1}: ${t.opts[it.idx].t}` : "";
+  let h=`<section class="card ${it.locked?"locked":""}" id="card-${t.id}" aria-labelledby="h-${t.id}">
+   <div class="ch"><div><h2 id="h-${t.id}">${esc(t.name)}</h2><div class="prompt">${esc(t.prompt)}</div></div>
+   <div class="tools">
+     <span class="die" id="die-${t.id}" title="${esc(trail)}" aria-label="Last roll">${it.roll!=null?it.roll:"d100"}</span>
+     ${settings.manual?`<input class="manual" id="m-${t.id}" type="number" min="1" max="100" inputmode="numeric" placeholder="1-100" aria-label="Enter d100 result for ${esc(t.name)}"><button data-act="set" data-id="${t.id}">Set</button>`
+       :`<button data-act="roll" data-id="${t.id}" ${it.locked?"disabled":""}>${has?"Reroll":"Roll"}</button>`}
+     <button data-act="lock" data-id="${t.id}" aria-pressed="${!!it.locked}" ${has?"":"disabled"}>${it.locked?"Unlock":"Lock"}</button>
+   </div></div>
+   <div class="opts" role="radiogroup" aria-label="${esc(t.name)} options">`;
+  t.opts.forEach((o,i)=>{
+    h+=`<div class="opt ${it.idx===i?"sel":""}" role="radio" aria-checked="${it.idx===i}" tabindex="0" data-act="pick" data-id="${t.id}" data-i="${i}" title="${it.idx===i?esc(trail):"Click to choose this option"}">
+      <div class="rng">${rangeOf(i)}</div><h3>${esc(o.t)}</h3><p>${esc(o.d)}</p></div>`;
+  });
+  h+=`</div>`;
+  if(has){
+    const o=t.opts[it.idx];
+    h+=`<div class="result"><div><b>${esc(o.t)}</b></div>
+      <div class="qs"><b>Quest starter:</b> ${esc(o.q)}</div>
+      <div class="trail">${esc(trail)}</div>
+      <textarea class="note" data-id="${t.id}" placeholder="Your own notes, names, twists..." aria-label="Notes for ${esc(t.name)}">${esc(it.note||"")}</textarea></div>`;
+  } else h+=`<p class="empty">Nothing chosen yet.</p>`;
+  return h+`</section>`;
+}
+function render(onlyId){
+  if(onlyId){
+    const t=TRUTHS.find(x=>x.id===onlyId), el=document.getElementById("card-"+onlyId);
+    if(t&&el){ const tmp=document.createElement("div"); tmp.innerHTML=cardHtml(t); el.replaceWith(tmp.firstElementChild); }
+  } else $("#main").innerHTML=TRUTHS.map(cardHtml).join("");
+  const n=TRUTHS.filter(t=>state.items[t.id]&&state.items[t.id].idx!=null).length;
+  $("#progress").textContent=`${n} of ${TRUTHS.length} truths set`;
+  document.body.classList.toggle("hide-qs",!settings.qs);
+}
+
+/* ---------- EXPORT ---------- */
+function toMarkdown(){
+  const name=state.world||"Unnamed world";
+  let m=`# ${name}\n\n*Truths of the world*\n\n`;
+  TRUTHS.forEach(t=>{
+    const it=state.items[t.id]; if(!it||it.idx==null) return;
+    const o=t.opts[it.idx];
+    m+=`## ${t.name}: ${o.t}\n\n${o.d}\n\n`;
+    if(settings.qs) m+=`**Quest starter:** ${o.q}\n\n`;
+    if(it.note&&it.note.trim()) m+=`**Notes:** ${it.note.trim()}\n\n`;
+    m+=`*(d100 ${it.how||"chosen"}: ${it.roll!=null?it.roll:"n/a"})*\n\n`;
+  });
+  return m.trim()+"\n";
+}
+function download(name,text,type){
+  const b=new Blob([text],{type}), a=document.createElement("a");
+  a.href=URL.createObjectURL(b); a.download=name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+const slug=()=> (state.world||"world").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"world";
+function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove("show"),2200);}
+
+/* ---------- SETTINGS ---------- */
+function applySettings(){
+  const b=document.body;
+  b.classList.remove("hc","light","font-od","font-sys","font-serif");
+  if(settings.theme) b.classList.add(settings.theme);
+  if(settings.font) b.classList.add("font-"+settings.font);
+  b.classList.toggle("rm",!!settings.rm);
+  document.documentElement.style.setProperty("--fs",settings.size+"px");
+  $("#manualMode").checked=!!settings.manual; $("#showQs").checked=!!settings.qs;
+  $("#sFont").value=settings.font; $("#sSize").value=settings.size; $("#sSizeV").textContent=settings.size+"px";
+  $("#sTheme").value=settings.theme; $("#sRm").checked=!!settings.rm;
+}
+
+/* ---------- EVENTS ---------- */
+document.addEventListener("click",e=>{
+  const el=e.target.closest("[data-act]"); if(!el) return;
+  const id=el.dataset.id, act=el.dataset.act;
+  if(act==="roll") rollOne(id);
+  else if(act==="set"){ manualSet(id,document.getElementById("m-"+id).value); }
+  else if(act==="lock"){ const it=state.items[id]; if(it){it.locked=!it.locked;save();render(id);} }
+  else if(act==="pick"){ const it=state.items[id]||{}; if(it.locked){toast("Unlock to change this truth");return;} const i=+el.dataset.i;
+    const keepRoll = it.idx===i ? it.roll : null; setTruth(id,keepRoll,i,"chosen"); }
+});
+document.addEventListener("keydown",e=>{
+  const el=e.target.closest&&e.target.closest(".opt");
+  if(el&&(e.key==="Enter"||e.key===" ")){e.preventDefault();el.click();}
+  if(e.target.classList&&e.target.classList.contains("manual")&&e.key==="Enter"){const id=e.target.id.slice(2);manualSet(id,e.target.value);}
+});
+document.addEventListener("input",e=>{
+  if(e.target.classList.contains("note")){const id=e.target.dataset.id; if(state.items[id]){state.items[id].note=e.target.value;save();}}
+});
+$("#world").addEventListener("input",e=>{state.world=e.target.value;save();});
+$("#rollAll").onclick=rollAll;
+$("#clearAll").onclick=clearAll;
+$("#manualMode").onchange=e=>{settings.manual=e.target.checked;save();render();};
+$("#showQs").onchange=e=>{settings.qs=e.target.checked;save();render();};
+$("#copyMd").onclick=async()=>{
+  const md=toMarkdown();
+  try{await navigator.clipboard.writeText(md);toast("Markdown copied");}
+  catch(_){const ta=document.createElement("textarea");ta.value=md;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast("Markdown copied");}catch(__){toast("Copy failed, use Download");}ta.remove();}
+};
+$("#dlMd").onclick=()=>download(slug()+"-truths.md",toMarkdown(),"text/markdown");
+$("#saveJson").onclick=()=>download(slug()+"-truths.json",JSON.stringify({v:1,...state},null,2),"application/json");
+$("#loadJson").onclick=()=>$("#file").click();
+$("#file").onchange=e=>{
+  const f=e.target.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=()=>{ try{ const o=JSON.parse(r.result); if(!o||typeof o.items!=="object") throw 0;
+      state={world:String(o.world||""),items:o.items}; $("#world").value=state.world; save(); render(); toast("Loaded"); }
+    catch(_){toast("That file is not a valid truths save");} };
+  r.readAsText(f); e.target.value="";
+};
+$("#print").onclick=()=>window.print();
+$("#settings").onclick=()=>$("#dlg").showModal();
+$("#closeDlg").onclick=()=>$("#dlg").close();
+$("#sFont").onchange=e=>{settings.font=e.target.value;save();applySettings();};
+$("#sSize").oninput=e=>{settings.size=+e.target.value;save();applySettings();};
+$("#sTheme").onchange=e=>{settings.theme=e.target.value;save();applySettings();};
+$("#sRm").onchange=e=>{settings.rm=e.target.checked;save();applySettings();};
+
+load(); $("#world").value=state.world||""; applySettings(); render();
+</script>
+</body>
+</html>
