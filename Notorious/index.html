@@ -156,7 +156,9 @@ table.t td,table.t th{border-bottom:1px solid var(--line);padding:.25rem .4rem;t
 @media(max-width:60rem){main#main{grid-template-columns:1fr}#dock,#side{max-height:40vh}}
 
 .peekrow{display:flex;justify-content:flex-end;padding:.5rem .8rem 0}
-.peekpill{display:flex;gap:.6rem;justify-content:center;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--logh) + 1rem);z-index:150;box-shadow:0 .4rem 1.5rem #000c}
+.peekpill{display:flex;gap:.6rem;align-items:center;justify-content:center;position:fixed;left:50%;transform:translateX(-50%);top:3.4rem;z-index:500;background:var(--panel);border:2px solid var(--acc);border-radius:.8rem;padding:.5rem .8rem;box-shadow:0 .4rem 1.5rem #000c}
+.peekpill .peeklbl{font-weight:700;white-space:nowrap}
+@media(max-width:60rem){.peekpill{top:auto;bottom:1rem;flex-wrap:wrap}}
 
 body.meeting .peekpill{display:none}
 .peekpill .btn{flex:0 1 auto}
@@ -1591,7 +1593,7 @@ NM.books.O = {
     const m = { el: box, ovl, dismissable: !!o.dismissable, peeking: false, pill: null,
       peek(on) {
         m.peeking = !!on; ovl.style.display = on ? 'none' : '';
-        if (on && !m.pill) { m.pill = h('div', { class: 'peekpill' }, h('button', { class: 'btn pri', onclick: () => m.peek(false) }, 'Return to prompt'), (NM.app && NM.app.meet && NM.app.G && !NM.app.G.over) ? h('button', { class: 'btn', id: 'pill-meet', onclick: () => NM.app.meet() }, 'Meet someone') : null); document.body.appendChild(m.pill); }
+        if (on && !m.pill) { m.pill = h('div', { class: 'peekpill' }, h('span', { class: 'peeklbl' }, 'Prompt hidden'), h('button', { class: 'btn pri', onclick: () => m.peek(false) }, 'Return to prompt'), (NM.app && NM.app.meet && NM.app.G && !NM.app.G.over) ? h('button', { class: 'btn', id: 'pill-meet', onclick: () => NM.app.meet() }, 'Meet someone') : null); document.body.appendChild(m.pill); }
         if (!on && m.pill) { m.pill.remove(); m.pill = null; }
         if (!on) { const f = box.querySelector('.pri,button'); f && f.focus({ preventScroll: true }); }
       },
