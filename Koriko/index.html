@@ -2134,10 +2134,7 @@ document.addEventListener('DOMContentLoaded', () => { render(); });
   window.addEventListener('resize', function () { if (G.on) { fixLayout(); highlight(); } });
 
   function boot() {
-    if (!resume()) {
-      var seen = null; try { seen = localStorage.getItem('koriko.guide.seen'); } catch (e) { }
-      if (!seen && !Store.list().length) { try { localStorage.setItem('koriko.guide.seen', '1'); } catch (e) { } chooser(true); }
-    }
+    resume();
     render();
   }
   document.addEventListener('DOMContentLoaded', function () { setTimeout(boot, 120); });
